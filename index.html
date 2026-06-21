@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="en"><head><script data-od-sandbox-shim="">(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+  document.addEventListener('click', (e) => {
+    if (!e.target || !(e.target instanceof Element)) return;
+    var link = e.target.closest('a[href]');
+    if (!link) return;
+    var href = link.getAttribute('href');
+    if (href === null) return;
+    var isAnchor = href.startsWith('#') || href === '';
+    if (isAnchor) {
+      e.preventDefault();
+      if (href === '' || href === '#') {
+        window.scrollTo({ top: 0 });
+        history.replaceState(null, '', ' ');
+      } else {
+        var targetId = href.slice(1);
+        var target = targetId ? document.getElementById(targetId) : null;
+        if (target) {
+          target.scrollIntoView();
+          location.hash === href && history.replaceState(null, '', ' ');
+          location.hash = href;
+        }
+      }
+    } else if (link.getAttribute('target') === '_blank') {
+      e.preventDefault();
+      let safe = false;
+      try {
+        var url = new URL(href, location.href);
+        safe =
+          url.protocol === 'http:' ||
+          url.protocol === 'https:' ||
+          url.protocol === 'mailto:';
+      } catch (_) {}
+      safe && window.open(href, '_blank', 'noopener,noreferrer');
+    }
+  });
+})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market Lab — Checkpoint 3 · 7Ps Marketing Mix</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Archivo:wght@500;600;700;800;900&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    /* ===========================================================
+       Deck framework — DO NOT EDIT the rules in this <style> block.
+       =========================================================== */
+    :root { --bg:#ffffff; --fg:#1c1b1a; --muted:#6b6964; --accent:#c96442; --surface:#ffffff; --shell:#08090d; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width:100%; height:100%; overflow:hidden; background:var(--shell); color:var(--fg);
+      font:18px/1.5 -apple-system, system-ui, sans-serif; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+    .deck-shell { position:fixed; inset:0; overflow:hidden; }
+    .deck-stage { width:1920px; height:1080px; background:var(--bg); position:relative; transform-origin:top left; box-shadow:0 30px 80px rgba(0,0,0,0.35); }
+    .slide { position:absolute; inset:0; overflow:hidden; }
+    .slide:not(.active) { display:none !important; }
+    :where(.slide.active) { display:flex; flex-direction:column; }
+    .deck-counter { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); display:inline-flex; align-items:center; gap:4px;
+      background:rgba(10,14,26,0.92); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:6px; border-radius:999px;
+      border:1px solid rgba(255,255,255,0.08); color:#fff; font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:0.18em; z-index:1000; }
+    .deck-counter button { width:36px; height:36px; background:transparent; color:#fff; border:0; border-radius:50%; font-size:18px; line-height:1; cursor:pointer; display:grid; place-items:center; transition:background 0.15s; }
+    .deck-counter button:hover { background:rgba(255,255,255,0.12); }
+    .deck-counter button[disabled] { opacity:0.3; cursor:default; }
+    .deck-counter .deck-count { padding:0 14px; letter-spacing:0.22em; }
+    .deck-counter .deck-count .total { color:rgba(255,255,255,0.5); }
+    .deck-hint { position:fixed; bottom:26px; right:28px; color:rgba(255,255,255,0.4); font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:0.2em; text-transform:uppercase; z-index:999; pointer-events:none; }
+    @media print {
+      @page { size:1920px 1080px; margin:0; }
+      html, body { width:1920px !important; height:auto !important; overflow:visible !important; background:#fff !important; }
+      .deck-shell { position:static !important; display:block !important; inset:auto !important; }
+      .deck-stage { width:1920px !important; height:auto !important; transform:none !important; box-shadow:none !important; position:static !important; }
+      .slide { display:flex !important; position:relative !important; inset:auto !important; width:1920px !important; height:1080px !important; page-break-after:always; break-after:page; }
+      .slide:last-child { page-break-after:auto; break-after:auto; }
+      .deck-counter, .deck-hint { display:none !important; }
+    }
+  </style>
+  <style>
+    /* ============ Market Lab editorial system ============ */
+    :root{
+      --bg:#efefee; --surface:#ffffff; --fg:#16212d; --muted:#5a6877;
+      --line:#16212d; --accent:#3f88ce; --accent2:#6ba6dd; --tint:#e2eef9; --tint2:#d2e5f7;
+      --fdisp:'Anton','Archivo',Impact,system-ui,sans-serif;
+      --fhead:'Archivo',system-ui,sans-serif;
+      --fbody:'Inter',-apple-system,system-ui,sans-serif;
+      --fmono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+    }
+    .slide{ background:var(--bg); color:var(--fg); font-family:var(--fbody); }
+
+    /* nav bar (stadium pill) — injected by script */
+    .nav{ position:absolute; top:40px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:3px; padding:5px;
+      border:1.6px solid var(--line); border-radius:999px; background:var(--bg); z-index:5; }
+    .nv{ font-family:var(--fhead); font-weight:700; font-size:12.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); padding:8px 15px; border-radius:999px; white-space:nowrap; }
+    .nv.active{ background:var(--accent); color:#fff; }
+    .navmark{ font-family:var(--fdisp); font-weight:400; font-size:15px; letter-spacing:.04em; color:var(--fg); padding:0 12px 0 8px; white-space:nowrap; }
+
+    /* content wrap + foot */
+    .wrap{ position:absolute; left:104px; right:104px; top:150px; bottom:96px; display:flex; flex-direction:column; z-index:1; }
+    .foot{ position:absolute; left:104px; bottom:44px; font-family:var(--fmono); font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); z-index:2; }
+    .foot b{ color:var(--accent); font-weight:700; }
+
+    .kick{ font-family:var(--fmono); font-size:16px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+    .htitle{ font-family:var(--fdisp); font-weight:400; text-transform:uppercase; line-height:.92; letter-spacing:-.005em; font-size:62px; }
+    .htitle .b{ color:var(--accent); } .htitle .n{ color:var(--fg); }
+    .lead{ font-size:27px; line-height:1.55; color:#243441; max-width:64ch; }
+    .lead.sm{ font-size:24px; }
+    .em{ color:var(--accent); font-weight:700; }
+    .owner{ display:inline-flex; align-items:center; gap:10px; font-family:var(--fmono); font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+    .owner .dot{ width:7px; height:7px; border-radius:50%; background:var(--accent); }
+    .owner b{ color:var(--fg); font-weight:700; }
+    .hrow{ display:flex; justify-content:space-between; align-items:flex-end; gap:30px; }
+
+    /* cards / grids */
+    .g2{ display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+    .g3{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+    .g4{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .g5{ display:grid; grid-template-columns:repeat(5,1fr); gap:16px; }
+    .card{ border:1.6px solid var(--line); border-radius:20px; padding:24px 26px; background:var(--surface); }
+    .card.tint{ background:var(--tint); }
+    .card.dark{ background:var(--fg); color:#eef3f8; border-color:var(--fg); }
+    .card h3{ font-family:var(--fhead); font-weight:800; font-size:22px; text-transform:uppercase; letter-spacing:.01em; margin-bottom:11px; }
+    .card.dark h3{ color:#fff; }
+    .card p{ font-size:19px; line-height:1.5; color:#2c3c4a; }
+    .card.dark p{ color:#c7d4df; }
+    .clbl{ font-family:var(--fmono); font-size:14px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; font-weight:700; }
+
+    .ul{ list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .ul li{ font-size:19px; line-height:1.42; color:#2c3c4a; padding-left:22px; position:relative; }
+    .ul li::before{ content:""; position:absolute; left:0; top:8px; width:9px; height:9px; border-radius:50%; background:var(--accent); }
+    .ul li b{ color:var(--fg); font-weight:700; }
+    .ul.sm li{ font-size:17.5px; gap:8px; }
+    .ul.sm{ gap:8px; }
+
+    /* pills */
+    .pill{ display:inline-flex; align-items:center; gap:12px; border:1.6px solid var(--line); border-radius:999px; padding:14px 26px; font-family:var(--fhead); font-weight:700; font-size:18px; text-transform:uppercase; letter-spacing:.04em; }
+    .pill.filled{ background:var(--accent); color:#fff; border-color:var(--accent); }
+
+    /* split */
+    .split{ display:grid; grid-template-columns:560px 1fr; gap:60px; height:100%; align-items:start; }
+
+    /* bar chart */
+    .bars{ display:flex; flex-direction:column; gap:22px; width:100%; }
+    .bar .blab{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:9px; }
+    .bar .bnm{ font-family:var(--fhead); font-weight:800; font-size:18px; text-transform:uppercase; letter-spacing:.02em; }
+    .bar .bcagr{ font-family:var(--fdisp); font-size:30px; color:var(--accent); }
+    .bar .btrack{ height:30px; background:#d9dee4; border:1.4px solid var(--line); border-radius:8px; overflow:hidden; position:relative; }
+    .bar .bfill{ height:100%; background:var(--accent); display:flex; align-items:center; justify-content:flex-end; padding-right:14px; color:#fff; font-family:var(--fmono); font-weight:700; font-size:12px; letter-spacing:.05em; }
+    .bar .bends{ display:flex; justify-content:space-between; margin-top:7px; font-family:var(--fmono); font-size:12.5px; color:var(--muted); letter-spacing:.03em; }
+    .bar .bends b{ color:var(--fg); }
+
+    /* SWOT */
+    .swot{ display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:20px; height:100%; }
+    .sq{ border:1.7px solid var(--line); border-radius:22px; padding:22px 26px; display:flex; flex-direction:column; }
+    .sq.pos{ background:var(--tint); } .sq.dk{ background:var(--fg); color:#eef3f8; border-color:var(--fg); }
+    .sq .sqh{ font-family:var(--fdisp); font-size:34px; color:var(--accent); text-transform:uppercase; margin-bottom:11px; line-height:.9; }
+    .sq.dk .sqh{ color:var(--accent2); }
+    .sq ul{ list-style:none; display:flex; flex-direction:column; gap:8px; }
+    .sq li{ font-size:16.5px; line-height:1.38; color:#2c3c4a; padding-left:18px; position:relative; }
+    .sq.dk li{ color:#c7d4df; }
+    .sq li::before{ content:""; position:absolute; left:0; top:7px; width:7px; height:7px; background:var(--accent); border-radius:50%; }
+    .sq li b{ color:var(--fg); } .sq.dk li b{ color:#fff; }
+
+    /* flow */
+    .flow{ display:flex; align-items:stretch; gap:14px; }
+    .fstep{ flex:1; border:1.7px solid var(--line); border-radius:20px; padding:24px 22px; background:var(--surface); }
+    .fstep.acc{ background:var(--accent); color:#fff; border-color:var(--accent); }
+    .fstep .fn{ font-family:var(--fmono); font-size:12px; letter-spacing:.2em; color:var(--accent); font-weight:700; }
+    .fstep.acc .fn{ color:#d4e6f7; }
+    .fstep h4{ font-family:var(--fhead); font-weight:800; font-size:20px; text-transform:uppercase; margin:11px 0 9px; }
+    .fstep p{ font-size:17px; line-height:1.42; color:#2c3c4a; }
+    .fstep.acc p{ color:#e3effa; }
+    .farr{ align-self:center; color:var(--accent); font-size:28px; font-weight:700; font-family:var(--fhead); }
+
+    /* numbered list */
+    .nlist{ display:flex; flex-direction:column; }
+    .ni{ display:grid; grid-template-columns:64px 1fr; gap:20px; align-items:start; padding:13px 0; border-top:1.3px solid #cdd5dc; }
+    .ni:first-child{ border-top:none; }
+    .ni .nn{ font-family:var(--fdisp); font-size:44px; color:var(--accent); line-height:.8; }
+    .ni .nh{ font-family:var(--fhead); font-weight:800; font-size:19px; text-transform:uppercase; color:var(--fg); margin-bottom:4px; }
+    .ni .nd{ font-size:17px; line-height:1.42; color:#2c3c4a; }
+    .nlist.two{ display:grid; grid-template-columns:1fr 1fr; gap:0 44px; }
+    .nlist.two .ni:nth-child(2){ border-top:none; }
+
+    /* kpi chips */
+    .kpis{ display:flex; gap:16px; flex-wrap:nowrap; }
+    .kchip{ border:1.5px solid var(--line); border-radius:16px; padding:18px 20px; background:var(--surface); flex:1; min-width:0; }
+    .kchip.acc{ background:var(--accent); border-color:var(--accent); }
+    .kchip .kv{ font-family:var(--fdisp); font-size:44px; color:var(--accent); line-height:.86; }
+    .kchip.acc .kv{ color:#fff; }
+    .kchip .kk{ font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:7px; font-family:var(--fmono); line-height:1.3; }
+    .kchip.acc .kk{ color:#e3effa; }
+
+    /* table */
+    .tbl{ display:grid; gap:8px; }
+    .tr{ display:grid; gap:8px; }
+    .tc{ border:1.4px solid var(--line); border-radius:12px; padding:13px 15px; background:var(--surface); font-size:15.5px; line-height:1.38; color:#2c3c4a; display:flex; align-items:center; }
+    .tc.h{ font-family:var(--fhead); font-weight:800; text-transform:uppercase; letter-spacing:.03em; font-size:14.5px; color:var(--fg); background:var(--bg); justify-content:center; text-align:center; }
+    .tc.lab{ font-family:var(--fhead); font-weight:700; text-transform:uppercase; font-size:13.5px; letter-spacing:.03em; background:var(--tint); }
+    .tc.acc{ background:var(--accent); color:#fff; border-color:var(--accent); }
+    .tc.acch{ background:var(--fg); color:#fff; border-color:var(--fg); justify-content:center; text-align:center; font-family:var(--fhead); font-weight:800; text-transform:uppercase; }
+    .tc b{ color:var(--fg); font-weight:700; } .tc.acc b, .tc.acch b{ color:#fff; }
+    .tc.c{ justify-content:center; text-align:center; }
+    .st{ font-family:var(--fhead); font-weight:900; font-size:24px; line-height:1; margin-right:6px; vertical-align:-3px; }
+    .st.ok{ color:var(--accent); } .st.no{ color:#b23b3b; } .st.mid{ color:#c2912f; }
+
+    /* callout strip */
+    .callout{ border:1.7px solid var(--accent); background:var(--tint); border-radius:18px; padding:20px 28px; display:flex; align-items:center; gap:18px; }
+    .callout .ck{ font-family:var(--fmono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:700; white-space:nowrap; }
+    .callout p{ font-size:20px; line-height:1.45; color:#1f2e3b; }
+    .callout.dark{ background:var(--fg); border-color:var(--fg); }
+    .callout.dark p{ color:#dce6f0; } .callout.dark .ck{ color:var(--accent2); }
+
+    /* mini person rows */
+    .prow{ display:flex; gap:16px; align-items:flex-start; padding:13px 0; border-top:1.3px solid #cdd5dc; }
+    .prow:first-child{ border-top:none; }
+    .prow .pinit{ flex:none; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 38% 32%,var(--accent2),var(--accent) 70%); display:grid; place-items:center; font-family:var(--fdisp); font-size:20px; color:#fff; }
+    .prow .pnm{ font-family:var(--fhead); font-weight:800; font-size:17px; text-transform:uppercase; color:var(--fg); }
+    .prow .prole{ font-size:14.5px; color:var(--accent); font-weight:700; margin-top:2px; }
+    .prow .pind{ font-size:14px; color:var(--muted); margin-top:3px; line-height:1.4; }
+
+    /* persona mini card */
+    .pmini{ border:1.6px solid var(--line); border-radius:22px; background:var(--fg); color:#eef3f8; padding:26px 24px; display:flex; flex-direction:column; gap:14px; }
+    .pmini .ph{ display:flex; gap:14px; align-items:center; }
+    .pmini .pav{ width:60px; height:60px; border-radius:50%; background:radial-gradient(circle at 38% 32%,var(--accent2),var(--accent) 70%); display:grid; place-items:center; font-family:var(--fdisp); font-size:26px; color:#fff; flex:none; }
+    .pmini .pnm{ font-family:var(--fhead); font-weight:800; font-size:19px; text-transform:uppercase; line-height:1.05; }
+    .pmini .prl{ color:var(--accent2); font-weight:700; font-size:12.5px; margin-top:3px; }
+    .pmini .pinc{ font-family:var(--fmono); font-size:12px; color:#9fb3c6; letter-spacing:.04em; border-top:1px solid #2c3e50; padding-top:12px; }
+    .pmini .psec h5{ font-family:var(--fmono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent2); margin-bottom:5px; }
+    .pmini .psec p{ font-size:15px; line-height:1.42; color:#c7d4df; }
+    .pmini .pq{ font-size:12.5px; font-style:italic; color:#aebccb; border-left:2px solid var(--accent); padding-left:12px; line-height:1.4; margin-top:auto; }
+
+    /* tiers */
+    .tiers{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+    .tier{ border:1.7px solid var(--line); border-radius:22px; padding:26px 26px; background:var(--surface); display:flex; flex-direction:column; }
+    .tier.p1{ background:var(--accent); color:#fff; border-color:var(--accent); }
+    .tier.p2{ background:var(--tint); }
+    .tier .stars{ font-size:20px; letter-spacing:.1em; margin-bottom:12px; color:var(--accent); }
+    .tier.p1 .stars{ color:#fff; }
+    .tier .ttag{ font-family:var(--fmono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:9px; }
+    .tier.p1 .ttag{ color:#dce9f6; }
+    .tier h3{ font-family:var(--fhead); font-weight:800; font-size:19px; text-transform:uppercase; line-height:1.08; margin-bottom:10px; }
+    .tier p{ font-size:17px; line-height:1.46; color:#2c3c4a; }
+    .tier.p1 p{ color:#eaf2fb; }
+
+    /* segment stat card */
+    .seg{ border:1.6px solid var(--line); border-radius:18px; background:var(--surface); padding:20px 22px; margin-bottom:14px; }
+    .seg:last-child{ margin-bottom:0; }
+    .seg .sgt{ display:flex; justify-content:space-between; align-items:baseline; }
+    .seg .sgn{ font-family:var(--fhead); font-weight:800; font-size:17px; text-transform:uppercase; }
+    .seg .sgp{ font-family:var(--fdisp); font-size:34px; color:var(--accent); line-height:.9; }
+    .seg .sgd{ font-size:15px; color:var(--muted); margin-top:7px; line-height:1.4; }
+
+    /* dark statement card */
+    .statecard{ background:var(--fg); color:#fff; border-radius:24px; padding:34px 44px; }
+    .statecard .sk{ font-family:var(--fmono); font-size:13px; letter-spacing:.24em; text-transform:uppercase; color:var(--accent2); margin-bottom:16px; }
+    .statecard .sq2{ font-family:var(--fhead); font-weight:700; font-size:25px; line-height:1.4; color:#eef3f8; }
+    .statecard .sq2 b{ color:var(--accent2); }
+
+    /* cover */
+    .s-cover{ display:block; }
+    .cv-meta{ position:absolute; left:104px; top:74px; right:104px; display:flex; justify-content:space-between; align-items:flex-start; }
+    .cv-tag{ font-family:var(--fmono); font-size:15px; letter-spacing:.24em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+    .cv-grp{ font-family:var(--fmono); font-size:14px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); text-align:right; line-height:1.8; }
+    .cv-title{ font-family:var(--fdisp); font-size:200px; line-height:.84; text-transform:uppercase; letter-spacing:-.01em; }
+    .cv-title .b{ color:var(--accent); } .cv-title .n{ color:var(--fg); }
+    .cv-sub{ font-size:24px; color:#243441; margin-top:28px; max-width:46ch; font-weight:500; line-height:1.5; }
+    .cv-foot{ position:absolute; left:104px; bottom:66px; right:104px; display:flex; justify-content:space-between; align-items:flex-end; border-top:1.6px solid var(--line); padding-top:20px; }
+    .cv-info{ display:flex; gap:48px; }
+    .cv-info .it .k{ font-family:var(--fmono); font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+    .cv-info .it .v{ font-family:var(--fhead); font-weight:700; font-size:18px; color:var(--fg); margin-top:4px; }
+    .cv-loc{ font-family:var(--fhead); font-weight:700; font-size:19px; text-transform:uppercase; letter-spacing:.04em; color:var(--accent); }
+
+    /* agenda slide */
+    .ag-num{ font-family:var(--fdisp); font-size:64px; color:var(--accent); line-height:.78; }
+    .ag-head{ display:flex; align-items:baseline; justify-content:space-between; }
+
+    /* dark-context legibility fixes */
+    .card.dark .tc:not(.acch):not(.acc){ background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.22); color:#dbe6f0; }
+    .card.dark .tc:not(.acch):not(.acc) b{ color:#fff; }
+    .fstep.acc .fn{ color:#eaf3fc; }
+    .tier.p1 .ttag{ color:#eaf3fc; }
+
+    /* ===== full-bleed dark slides (rhythm) ===== */
+    .slide.fulldark{ background:var(--fg); color:#eef3f8; }
+    .slide.fulldark .htitle .n{ color:#eef3f8; }
+    .slide.fulldark .htitle .b{ color:var(--accent2); }
+    .slide.fulldark .kick{ color:var(--accent2); }
+    .slide.fulldark .lead{ color:#c7d4df; }
+    .slide.fulldark .nav{ background:var(--fg); border-color:rgba(255,255,255,.28); }
+    .slide.fulldark .nv{ color:#9fb3c6; }
+    .slide.fulldark .nav .navmark{ color:#eef3f8; }
+    .slide.fulldark .foot{ color:#8ea2b5; }
+    .slide.fulldark .foot b{ color:var(--accent2); }
+    .slide.fulldark .clbl{ color:var(--accent2); }
+    .slide.fulldark .ul li{ color:#c7d4df; } .slide.fulldark .ul li b{ color:#fff; }
+    .slide.fulldark .ni{ border-color:rgba(255,255,255,.16); }
+    .slide.fulldark .ni .nh{ color:#fff; } .slide.fulldark .ni .nd{ color:#bcc9d6; }
+    /* card variants on dark slides */
+    .slide.fulldark .card{ background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.22); color:#eef3f8; }
+    .slide.fulldark .card h3{ color:#fff; } .slide.fulldark .card p{ color:#c7d4df; }
+    .slide.fulldark .card.glow{ background:var(--accent); border-color:var(--accent); }
+    .slide.fulldark .card.glow h3, .slide.fulldark .card.glow p{ color:#fff; }
+    .slide.fulldark .card.glow .tc.acch{ background:#16212d; color:#fff; border-color:#16212d; }
+    .slide.fulldark .card.glow .tc:not(.acch){ background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.36); color:#fff; }
+    .slide.fulldark .card.glow .tc:not(.acch) b{ color:#fff; }
+    .slide.fulldark .fstep{ background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.22); }
+    .slide.fulldark .fstep h4{ color:#fff; } .slide.fulldark .fstep p{ color:#c7d4df; }
+    .slide.fulldark .fstep .fn{ color:var(--accent2); }
+    .slide.fulldark .farr{ color:var(--accent2); }
+
+    /* accent-fill card (cornflower bg) for light slides */
+    .card.fill{ background:var(--accent); border-color:var(--accent); color:#fff; }
+    .card.fill h3{ color:#fff; } .card.fill p{ color:#eaf2fb; }
+    .card.fill .clbl{ color:#dce9f6; }
+    .card.fill .ul li{ color:#eaf2fb; } .card.fill .ul li b{ color:#fff; }
+    .card.fill .ul li::before{ background:#fff; }
+
+    /* warm warning tint (for de-prioritized / risk) */
+    .card.warn{ background:#fbeae6; border-color:#d98b76; }
+    .card.warn .clbl{ color:#b23b3b; }
+    .seg.warn{ background:#fbeae6; border-color:#d98b76; }
+    .seg.warn .sgp{ color:#b23b3b; }
+
+    /* tint2 deeper blue card */
+    .card.tint2{ background:var(--tint2); }
+
+    /* fulldark: force legible text even when inline color was set for light bg */
+    .slide.fulldark .card p, .slide.fulldark .card div:not(.clbl):not(.ttag),
+    .slide.fulldark .card.tint p, .slide.fulldark .card.tint div:not(.clbl){ color:#dbe6f0 !important; }
+    .slide.fulldark .card.tint .clbl{ color:var(--accent2) !important; }
+    .slide.fulldark .card p b, .slide.fulldark .card.tint p b{ color:#fff !important; }
+    .slide.fulldark .card.glow p, .slide.fulldark .card.glow div:not(.clbl){ color:#eaf2fb !important; }
+    .slide.fulldark .card.glow .clbl{ color:#dce9f6 !important; }
+
+
+    /* fulldark: segment, table-label, callout, statecard variants */
+    .slide.fulldark .seg{ background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.22); }
+    .slide.fulldark .seg .sgn{ color:#fff; } .slide.fulldark .seg .sgp{ color:var(--accent2); } .slide.fulldark .seg .sgd{ color:#aebccb; }
+    .slide.fulldark .tc.lab{ background:rgba(255,255,255,.08); color:#dbe6f0; border-color:rgba(255,255,255,.22); }
+    .slide.fulldark .tc:not(.lab):not(.acch):not(.acc){ background:rgba(255,255,255,.05); color:#dbe6f0; border-color:rgba(255,255,255,.22); }
+    .slide.fulldark .tc.c b, .slide.fulldark .tc b{ color:#fff; }
+    .slide.fulldark .statecard{ background:rgba(255,255,255,.06); }
+    .slide.fulldark .callout{ background:rgba(63,136,206,.18); border-color:var(--accent2); }
+    .slide.fulldark .callout p{ color:#eaf2fb; } .slide.fulldark .callout .ck{ color:var(--accent2); }
+    .slide.fulldark .card.tint{ background:rgba(63,136,206,.16); border-color:rgba(255,255,255,.22); }
+    .slide.fulldark .card.tint p, .slide.fulldark .card.tint .clbl{ color:#dbe6f0; }
+    .slide.fulldark .kchip{ background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.22); }
+    .slide.fulldark .kchip .kv{ color:var(--accent2); } .slide.fulldark .kchip .kk{ color:#aebccb; }
+    .slide.fulldark .kchip.acc{ background:var(--accent); border-color:var(--accent); }
+    .slide.fulldark .kchip.acc .kv{ color:#fff; } .slide.fulldark .kchip.acc .kk{ color:#eaf2fb; }
+
+  </style>
+<style data-od-tweaks-bridge-style="">
+[data-od-tweaks-hidden] .tw-panel {
+  transform: translateX(calc(100% + 32px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.tw-restore { display: none !important; }
+</style><script data-od-tweaks-bridge="">(function(){
+  // Synchronously hide BEFORE the artifact body parses so the panel never
+  // flashes on initial paint. The host removes the attribute via postMessage
+  // once it knows the desired state.
+  document.documentElement.setAttribute('data-od-tweaks-hidden', '');
+
+  var suppressEcho = false;
+  var observer = null;
+
+  function panelEl(){ return document.querySelector('.tw-panel'); }
+
+  function applyClassesToPanel(visible){
+    var panel = panelEl();
+    if (panel) panel.classList.toggle('tw-hidden', !visible);
+  }
+
+  function setPanelVisible(visible){
+    suppressEcho = true;
+    document.documentElement.toggleAttribute('data-od-tweaks-hidden', !visible);
+    applyClassesToPanel(visible);
+    // Clear flag after the MutationObserver has had a chance to fire for this
+    // change so we don't echo our own host-driven toggles back to the host.
+    Promise.resolve().then(function(){ suppressEcho = false; });
+  }
+
+  function postState(){
+    var panel = panelEl();
+    if (!panel) return;
+    try {
+      parent.postMessage({
+        type: 'od:tweaks-panel-state',
+        visible: !panel.classList.contains('tw-hidden'),
+      }, '*');
+    } catch (e) {}
+  }
+
+  function postAvailability(){
+    try {
+      parent.postMessage({
+        type: 'od:tweaks-available',
+        available: !!panelEl(),
+      }, '*');
+    } catch (e) {}
+  }
+
+  function attachObserver(){
+    var panel = panelEl();
+    if (!panel || observer) return;
+    observer = new MutationObserver(function(){
+      if (suppressEcho) return;
+      postState();
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function onReady(){
+    // Capture the panel authored visibility BEFORE we apply the host hidden
+    // attribute. The bridge sets data-od-tweaks-hidden synchronously in head
+    // (before the body parses), so on entry to onReady the attribute is
+    // always present even though the artifact may have authored the panel
+    // as default-visible. Reading the panel class first is the only place
+    // we can still observe the author intent. Then drive the attribute,
+    // classes, and posted state from that captured value so a default
+    // visible tw-panel reports visible:true and the toolbar toggle starts
+    // ON. Issue surfaced in PR #1643 review.
+    var panel = panelEl();
+    var initialVisible = !!panel && !panel.classList.contains('tw-hidden');
+    document.documentElement.toggleAttribute('data-od-tweaks-hidden', !initialVisible);
+    applyClassesToPanel(initialVisible);
+    attachObserver();
+    postAvailability();
+    // Post the captured initial visibility so the toolbar toggle reflects
+    // the default state on mount. Without this the toggle reads OFF while
+    // a default-visible tw-panel artifact clearly shows its panel and the
+    // user would have to click toggle-on then toggle-off to actually hide.
+    postState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
+  }
+
+  window.addEventListener('message', function(ev){
+    if (!ev.data || ev.data.type !== 'od:tweaks-panel-visible') return;
+    setPanelVisible(!!ev.data.visible);
+  });
+})();</script></head>
+<body>
+  <div class="deck-shell" data-od-id="path-0">
+    <div class="deck-stage" id="deck-stage" data-od-id="path-0-0">
+
+      <!-- 01 COVER -->
+      <section class="slide active s-cover" data-screen-label="01 Cover">
+        <div class="cv-meta">
+          <div class="cv-tag">Checkpoint 3 — Marketing Mix 7Ps</div>
+          <div class="cv-grp">Team Market Lab<br>AI Customer Insight</div>
+        </div>
+        <div style="position:absolute; left:104px; top:300px; right:104px;">
+          <div class="kick" style="margin-bottom:22px">The 7Ps marketing strategy</div>
+          <h1 class="cv-title"><span class="b">MARKET</span><br><span class="n">LAB</span></h1>
+          <p class="cv-sub">Validate business hypotheses in 5 minutes, not 5 weeks — an AI platform that turns scattered data into evidence-backed customer insight.</p>
+        </div>
+        <div class="cv-foot">
+          <div class="cv-info">
+            <div class="it"><div class="k">Product</div><div class="v">Persona Intelligence + Synthetic Research</div></div>
+            <div class="it"><div class="k">Stage</div><div class="v">MVP</div></div>
+            <div class="it"><div class="k">Team</div><div class="v">Bích · Trung · Quyền · Tùng · Vũ</div></div>
+          </div>
+          <div class="cv-loc">7Ps</div>
+        </div>
+      </section>
+
+      <!-- 02 AGENDA -->
+      <section class="slide" data-screen-label="02 Agenda">
+        <div class="wrap" style="top:120px; bottom:80px;">
+          <div class="hrow" style="margin-bottom:28px">
+            <div>
+              <div class="kick">Marketing Mix</div>
+              <h2 class="htitle"><span class="b">THE 7</span><span class="n">Ps</span></h2>
+            </div>
+            <div class="owner"><span class="dot"></span>Market Lab · Checkpoint 3</div>
+          </div>
+          <div class="g4" style="flex:1; align-items:stretch">
+            <div class="card" style="display:flex; flex-direction:column">
+              <div class="ag-head"><div class="ag-num">1</div><div class="clbl" style="margin:0">Product</div></div>
+              <ul class="ul sm" style="margin-top:14px">
+                <li>Three Levels of Product</li>
+                <li>Product Portfolio</li>
+                <li>Software Requirements</li>
+              </ul>
+            </div>
+            <div class="card tint" style="display:flex; flex-direction:column">
+              <div class="ag-head"><div class="ag-num">2</div><div class="clbl" style="margin:0">Price</div></div>
+              <ul class="ul sm" style="margin-top:14px">
+                <li>Revenue Model</li>
+                <li>Pricing Strategy</li>
+                <li>Pricing Plan &amp; Credits</li>
+              </ul>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column">
+              <div class="ag-head"><div class="ag-num">3</div><div class="clbl" style="margin:0">Place</div></div>
+              <ul class="ul sm" style="margin-top:14px">
+                <li>Distribution Channels</li>
+                <li>Channel Classification</li>
+              </ul>
+            </div>
+            <div class="card tint" style="display:flex; flex-direction:column">
+              <div class="ag-head"><div class="ag-num">4</div><div class="clbl" style="margin:0">Promotion</div></div>
+              <ul class="ul sm" style="margin-top:14px">
+                <li>Promotional Tools</li>
+                <li>Tool Analysis</li>
+                <li>Communication Plan</li>
+              </ul>
+            </div>
+          </div>
+          <div class="g3" style="margin-top:22px; align-items:stretch">
+            <div class="card" style="display:flex; flex-direction:column">
+              <div class="ag-head"><div class="ag-num">5</div><div class="clbl" style="margin:0">People</div></div>
+              <p style="font-size:17px; color:#2c3c4a; margin-top:12px">Five complementary co-founders.</p>
+            </div>
+            <div class="card tint" style="display:flex; flex-direction:column">
+              <div class="ag-head"><div class="ag-num">6</div><div class="clbl" style="margin:0">Process</div></div>
+              <p style="font-size:17px; color:#2c3c4a; margin-top:12px">Product development &amp; user acquisition.</p>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column">
+              <div class="ag-head"><div class="ag-num">7</div><div class="clbl" style="margin:0">Physical Evidence</div></div>
+              <p style="font-size:17px; color:#2c3c4a; margin-top:12px">Touchpoints across the journey.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 · 1.1 THREE LEVELS OF PRODUCT -->
+      <section class="slide" data-nav="product" data-foot="1.1 · THREE LEVELS OF PRODUCT" data-screen-label="03 Three Levels">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">1.1 · Product Strategy</div>
+              <h2 class="htitle"><span class="b">THREE LEVELS</span> <span class="n">OF PRODUCT</span></h2>
+            </div>
+          </div>
+          <div class="g3" style="flex:1; align-items:stretch">
+            <div class="card tint" style="display:flex; flex-direction:column">
+              <div class="clbl">Core · the real value</div>
+              <p style="color:#2c3c4a; margin-bottom:12px">Understand customers faster and cut decision risk — weeks of research compressed into minutes.</p>
+              <ul class="ul sm">
+                <li>Reduce risk before launch</li>
+                <li>Save research time &amp; cost</li>
+                <li>Structured, insight-based decisions</li>
+              </ul>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column">
+              <div class="clbl">Actual · the product</div>
+              <ul class="ul sm">
+                <li><b>Persona Intelligence</b> — build &amp; refine AI personas</li>
+                <li><b>Synthetic Research Engine</b> — concept / message / pricing tests</li>
+                <li>Dashboards, comparisons &amp; exportable reports</li>
+              </ul>
+            </div>
+            <div class="card dark" style="display:flex; flex-direction:column">
+              <div class="clbl" style="color:var(--accent2)">Augmented · the experience</div>
+              <ul class="ul sm">
+                <li style="color:#c7d4df">Interactive Digital Twin Chat</li>
+                <li style="color:#c7d4df">Insight-to-Action Summary</li>
+                <li style="color:#c7d4df">In-app onboarding</li>
+                <li style="color:#c7d4df">Guided playbooks &amp; templates</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 · 1.2 PRODUCT PORTFOLIO -->
+      <section class="slide" data-nav="product" data-foot="1.2 · PRODUCT PORTFOLIO" data-screen-label="04 Portfolio">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">1.2 · Product Strategy</div>
+              <h2 class="htitle"><span class="b">PRODUCT</span> <span class="n">PORTFOLIO</span></h2>
+            </div>
+          </div>
+          <div class="g2" style="flex:1; align-items:stretch; gap:36px">
+            <div class="card" style="display:flex; flex-direction:column">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px">
+                <h3 style="font-family:var(--fhead); font-weight:800; font-size:26px; text-transform:uppercase">Persona Intelligence</h3>
+                <span class="pill filled" style="font-size:13px; padding:7px 16px">MVP</span>
+              </div>
+              <p style="font-size:19px; color:#2c3c4a; margin-bottom:14px"><b style="color:var(--fg)">What.</b> Create, manage &amp; refine customer personas for simulation.</p>
+              <div class="clbl">Core functions</div>
+              <ul class="ul sm">
+                <li>Generate AI personas from input, research files, CRM/CSV or public info</li>
+                <li>Manual editing &amp; project-based management</li>
+                <li>Refine with confidence score &amp; feedback</li>
+              </ul>
+              <div class="clbl" style="margin-top:14px">Target users</div>
+              <p style="font-size:16px; color:#2c3c4a">Founders · Marketers · Product teams · Strategic &amp; agency planners</p>
+            </div>
+            <div class="card tint" style="display:flex; flex-direction:column">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px">
+                <h3 style="font-family:var(--fhead); font-weight:800; font-size:26px; text-transform:uppercase">Synthetic Research Engine</h3>
+                <span class="pill filled" style="font-size:13px; padding:7px 16px">MVP</span>
+              </div>
+              <p style="font-size:19px; color:#2c3c4a; margin-bottom:14px"><b style="color:var(--fg)">What.</b> Use personas &amp; synthetic panels to run simulated research.</p>
+              <div class="clbl">Core functions</div>
+              <ul class="ul sm">
+                <li>Design studies, pick personas / synthetic respondents</li>
+                <li>Simulate customer reactions &amp; aggregate insights</li>
+                <li>Compare groups, export decision-support reports</li>
+              </ul>
+              <div class="clbl" style="margin-top:14px">Target users</div>
+              <p style="font-size:16px; color:#2c3c4a">Founders · Marketers · Product teams · Researchers · Agency planners</p>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:22px">
+            <div class="ck">Flow</div>
+            <p><b style="color:var(--accent); font-weight:700">Persona Intelligence</b> builds the customers → <b style="color:var(--accent); font-weight:700">Synthetic Research Engine</b> tests on them.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 · 1.3 SOFTWARE REQUIREMENTS -->
+      <section class="slide fulldark" data-nav="product" data-foot="1.3 · SOFTWARE REQUIREMENTS" data-screen-label="05 SRS">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">1.3 · Product Strategy</div>
+              <h2 class="htitle"><span class="b">SOFTWARE</span> <span class="n">REQUIREMENTS</span></h2>
+            </div>
+          </div>
+          <div class="g2" style="grid-template-columns:1.15fr .85fr; gap:40px; flex:1; align-items:start">
+            <div class="card" style="height:100%">
+              <div class="clbl">Key goals</div>
+              <ul class="ul">
+                <li>Create <b>data-grounded personas</b> — not just prompt-written</li>
+                <li>Generate controlled synthetic respondents from persona profiles</li>
+                <li>Build &amp; run basic studies — surveys, interviews, concept &amp; message tests</li>
+                <li>Analyze results into charts, themes, quotes, objections &amp; recommendations</li>
+                <li>Label AI-generated insight, assumptions, confidence &amp; human-validation status</li>
+                <li>Provide exportable reports for product &amp; marketing decisions</li>
+              </ul>
+            </div>
+            <div class="card glow" style="height:100%">
+              <div class="clbl" style="color:#dce9f6">Tech stack</div>
+              <div class="tbl" style="grid-template-columns:1fr; gap:7px; margin-top:4px">
+                <div class="tr" style="grid-template-columns:.8fr 1.2fr"><div class="tc acch">Frontend</div><div class="tc">React + TypeScript</div></div>
+                <div class="tr" style="grid-template-columns:.8fr 1.2fr"><div class="tc acch">UI · Charts</div><div class="tc">Tailwind · Recharts</div></div>
+                <div class="tr" style="grid-template-columns:.8fr 1.2fr"><div class="tc acch">Backend</div><div class="tc">Python · FastAPI</div></div>
+                <div class="tr" style="grid-template-columns:.8fr 1.2fr"><div class="tc acch">AI · Data</div><div class="tc">LLM API · AI/data libs</div></div>
+                <div class="tr" style="grid-template-columns:.8fr 1.2fr"><div class="tc acch">Database</div><div class="tc">Supabase Postgres</div></div>
+                <div class="tr" style="grid-template-columns:.8fr 1.2fr"><div class="tc acch">Storage</div><div class="tc">Cloudflare R2</div></div>
+                <div class="tr" style="grid-template-columns:.8fr 1.2fr"><div class="tc acch">Deploy · CI</div><div class="tc">CF Pages · GH Actions</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 · 2.1 REVENUE MODEL -->
+      <section class="slide" data-nav="price" data-foot="2.1 · REVENUE MODEL" data-screen-label="06 Revenue Model">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">2.1 · Pricing Strategy</div>
+              <h2 class="htitle"><span class="b">HYBRID</span> <span class="n">REVENUE MODEL</span></h2>
+            </div>
+          </div>
+          <div class="g2" style="flex:1; align-items:stretch; gap:36px">
+            <div class="card" style="display:flex; flex-direction:column">
+              <div class="ttag" style="font-family:var(--fmono); font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:10px">Primary</div>
+              <h3 style="font-family:var(--fhead); font-weight:800; font-size:25px; text-transform:uppercase; margin-bottom:12px">B2B SaaS Subscription</h3>
+              <p style="font-size:20px; color:#2c3c4a">Recurring monthly / annual fees for platform access &amp; advanced AI research tools. Creates <b style="color:var(--fg)">stable, predictable cash flow.</b></p>
+            </div>
+            <div class="card tint" style="display:flex; flex-direction:column">
+              <div class="ttag" style="font-family:var(--fmono); font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:10px">Supplementary</div>
+              <h3 style="font-family:var(--fhead); font-weight:800; font-size:25px; text-transform:uppercase; margin-bottom:12px">Consumption Top-up</h3>
+              <p style="font-size:20px; color:#2c3c4a">Buy extra Credit packs when usage exceeds the plan quota. Fits <b style="color:var(--fg)">uneven, project-based demand</b> — agencies, campaigns.</p>
+            </div>
+          </div>
+          <div class="statecard" style="margin-top:24px">
+            <div class="sk">Hybrid logic</div>
+            <div class="sq2">Combines <b>SaaS stability</b> with <b>usage-based flexibility</b> — scales revenue while protecting margins against variable AI / API costs.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 · 2.2 PRICING STRATEGY -->
+      <section class="slide" data-nav="price" data-foot="2.2 · PRICING STRATEGY" data-screen-label="07 Pricing Strategy">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">2.2 · Pricing Strategy</div>
+              <h2 class="htitle"><span class="b">PRICING</span> <span class="n">STRATEGY</span></h2>
+            </div>
+          </div>
+          <div class="flow" style="margin-bottom:24px">
+            <div class="fstep">
+              <div class="fn">Attract</div>
+              <h4>Freemium</h4>
+              <p>Free tier with basic features &amp; credits. Removes the trial barrier, builds the early user base for conversion.</p>
+            </div>
+            <div class="farr">→</div>
+            <div class="fstep acc">
+              <div class="fn">Maximize value</div>
+              <h4>Value-Based Pricing</h4>
+              <p>Higher tiers priced on delivered value — saved time, lower cost, faster lower-risk decisions.</p>
+            </div>
+          </div>
+          <div class="clbl">Why this fits our market</div>
+          <div class="g3" style="margin-top:12px">
+            <div class="card">
+              <h3 style="font-family:var(--fhead); font-weight:800; font-size:19px; text-transform:uppercase; margin-bottom:8px">Cost structure</h3>
+              <p style="font-size:17px; color:#2c3c4a">Variable AI / API costs → credit quota + top-up protects margins.</p>
+            </div>
+            <div class="card tint">
+              <h3 style="font-family:var(--fhead); font-weight:800; font-size:19px; text-transform:uppercase; margin-bottom:8px">Target customers</h3>
+              <p style="font-size:17px; color:#2c3c4a">Marketers, SMEs, startups, agencies — price-sensitive, need proof before budgeting.</p>
+            </div>
+            <div class="card fill">
+              <h3 style="font-family:var(--fhead); font-weight:800; font-size:19px; text-transform:uppercase; margin-bottom:8px; color:#fff">Competitive position</h3>
+              <p style="font-size:17px; color:#eaf2fb">New entrant → accessible entry pricing, value-based upper tiers.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08 · 2.3 SUBSCRIPTION TIERS -->
+      <section class="slide" data-nav="price" data-foot="2.3 · PRICING PLAN · TIERS" data-screen-label="08 Tiers">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:20px">
+            <div>
+              <div class="kick">2.3 · Pricing Plan</div>
+              <h2 class="htitle"><span class="b">SUBSCRIPTION</span> <span class="n">TIERS</span></h2>
+            </div>
+          </div>
+          <div class="g4" style="flex:1; align-items:stretch">
+            <div class="tier" style="display:flex; flex-direction:column">
+              <div class="ttag">Free</div>
+              <div class="seg" style="border:none; padding:0; margin:0; background:none">
+                <div class="sgp" style="font-size:40px">$0</div>
+              </div>
+              <p style="font-family:var(--fmono); font-size:13px; color:var(--accent); margin:4px 0 12px">300 credits · one-time</p>
+              <h3 style="font-size:15px; margin-bottom:6px">Newcomers · students · demo</h3>
+              <p style="font-size:15.5px; color:#2c3c4a">Try the workflow, sample personas, tiny studies.</p>
+            </div>
+            <div class="tier" style="display:flex; flex-direction:column">
+              <div class="ttag">Starter</div>
+              <div class="sgp" style="font-family:var(--fdisp); font-size:40px; color:var(--accent); line-height:.9">$7.99<span style="font-size:18px; font-family:var(--fmono)">/mo</span></div>
+              <p style="font-family:var(--fmono); font-size:13px; color:var(--accent); margin:4px 0 12px">1,200 cr · ~$0.0067/cr</p>
+              <h3 style="font-size:15px; margin-bottom:6px">Solo founders · indie makers</h3>
+              <p style="font-size:15.5px; color:#2c3c4a">Validate small ideas, basic concept / landing tests.</p>
+            </div>
+            <div class="tier p1" style="display:flex; flex-direction:column">
+              <div class="stars">★ Popular</div>
+              <div class="ttag">Growth</div>
+              <div class="sgp" style="font-family:var(--fdisp); font-size:40px; color:#fff; line-height:.9">$30.99<span style="font-size:18px; font-family:var(--fmono)">/mo</span></div>
+              <p style="font-family:var(--fmono); font-size:13px; color:#dce9f6; margin:4px 0 12px">7,000 cr · ~$0.0044/cr</p>
+              <h3 style="font-size:15px; margin-bottom:6px; color:#fff">Small startups · 2–5 teams</h3>
+              <p style="font-size:15.5px; color:#eaf2fb">Regular research, segment comparisons, messaging tests.</p>
+            </div>
+            <div class="tier" style="display:flex; flex-direction:column">
+              <div class="ttag">Pro</div>
+              <div class="sgp" style="font-family:var(--fdisp); font-size:40px; color:var(--accent); line-height:.9">$94.99<span style="font-size:18px; font-family:var(--fmono)">/mo</span></div>
+              <p style="font-family:var(--fmono); font-size:13px; color:var(--accent); margin:4px 0 12px">25,000 cr · ~$0.0038/cr</p>
+              <h3 style="font-size:15px; margin-bottom:6px">UX researchers · agencies</h3>
+              <p style="font-size:15.5px; color:#2c3c4a">Many studies/mo, team reports, premium analysis.</p>
+            </div>
+          </div>
+          <div class="callout dark" style="margin-top:20px">
+            <div class="ck">Plan limits</div>
+            <p style="font-size:17px">Free 1 project / 3 personas / no export · Starter 3 / 10 / PDF·CSV · Growth 10 / 40 / +premium model · Pro 30 / 120 / PPT + branded export</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09 · 2.3 CREDIT MODEL & TOP-UP -->
+      <section class="slide fulldark" data-nav="price" data-foot="2.3 · CREDIT MODEL &amp; TOP-UP" data-screen-label="09 Credits">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">2.3 · Pricing Plan</div>
+              <h2 class="htitle"><span class="b">CREDIT MODEL</span> <span class="n">&amp; TOP-UP</span></h2>
+            </div>
+          </div>
+          <div class="g2" style="grid-template-columns:1.1fr .9fr; gap:40px; flex:1; align-items:start">
+            <div class="card" style="height:100%">
+              <div class="clbl">1 credit = 1 standard synthetic answer</div>
+              <div class="tbl" style="grid-template-columns:1fr; gap:7px; margin-top:8px">
+                <div class="tr" style="grid-template-columns:1.6fr .4fr"><div class="tc lab">Fast synthetic answer</div><div class="tc c"><b>1</b></div></div>
+                <div class="tr" style="grid-template-columns:1.6fr .4fr"><div class="tc lab">Standard-quality answer</div><div class="tc c"><b>2</b></div></div>
+                <div class="tr" style="grid-template-columns:1.6fr .4fr"><div class="tc lab">Premium answer</div><div class="tc c"><b>5</b></div></div>
+                <div class="tr" style="grid-template-columns:1.6fr .4fr"><div class="tc lab">Deep-interview answer</div><div class="tc c"><b>5–10</b></div></div>
+                <div class="tr" style="grid-template-columns:1.6fr .4fr"><div class="tc lab">Generate detailed persona</div><div class="tc c"><b>30–80</b></div></div>
+                <div class="tr" style="grid-template-columns:1.6fr .4fr"><div class="tc lab">Analyze a small study</div><div class="tc c"><b>100–300</b></div></div>
+                <div class="tr" style="grid-template-columns:1.6fr .4fr"><div class="tc lab">Generate AI report / deck</div><div class="tc c"><b>100–300</b></div></div>
+              </div>
+            </div>
+            <div style="height:100%; display:flex; flex-direction:column; gap:14px">
+              <div class="clbl">Top-up packs · 1-year validity</div>
+              <div class="seg">
+                <div class="sgt"><div class="sgn">Small Pack</div><div class="sgp">$5.99</div></div>
+                <div class="sgd">500 credits — Starter needing a bit more</div>
+              </div>
+              <div class="seg">
+                <div class="sgt"><div class="sgn">Research Pack</div><div class="sgp">$18.99</div></div>
+                <div class="sgd">2,000 credits — Growth / Pro extra studies</div>
+              </div>
+              <div class="seg">
+                <div class="sgt"><div class="sgn">Scale Pack</div><div class="sgp">$75.99</div></div>
+                <div class="sgd">10,000 credits — Pro or large campaigns</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 · 3.1 DISTRIBUTION CHANNELS -->
+      <section class="slide" data-nav="place" data-foot="3.1 · DISTRIBUTION CHANNELS" data-screen-label="10 Channels">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">3.1 · Place &amp; Distribution</div>
+              <h2 class="htitle"><span class="b">DISTRIBUTION</span> <span class="n">CHANNELS</span></h2>
+            </div>
+            <div class="owner"><span class="dot"></span>Direct-first distribution</div>
+          </div>
+          <div class="g3" style="flex:1; align-items:stretch">
+            <div class="card fill" style="display:flex; flex-direction:column">
+              <div class="ttag" style="font-family:var(--fmono); font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:#dce9f6; font-weight:700; margin-bottom:9px">Primary</div>
+              <h3 style="font-family:var(--fhead); font-weight:800; font-size:22px; text-transform:uppercase; margin-bottom:10px; color:#fff">Own Website / App</h3>
+              <p style="font-size:18px; color:#eaf2fb">The main access &amp; usage point — info, pricing, sign-up, demo, trial, dashboard. Controls full CX, protects margin, captures behavioral data.</p>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column">
+              <div class="ttag" style="font-family:var(--fmono); font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:9px">Primary</div>
+              <h3 style="font-family:var(--fhead); font-weight:800; font-size:22px; text-transform:uppercase; margin-bottom:10px">Direct to Customer</h3>
+              <p style="font-size:18px; color:#2c3c4a">Social DM / Email / LinkedIn / Zalo. Fits B2B — explains how it works, builds trust, personalizes the sales message, lifts conversion.</p>
+            </div>
+            <div class="card tint" style="display:flex; flex-direction:column">
+              <div class="ttag" style="font-family:var(--fmono); font-size:13px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:9px">Secondary</div>
+              <h3 style="font-family:var(--fhead); font-weight:800; font-size:22px; text-transform:uppercase; margin-bottom:10px">Agency Partners</h3>
+              <p style="font-size:18px; color:#2c3c4a">Resellers / agents — agencies act as users and referrers. Expands reach without a big sales team, rolled out after MVP stabilizes.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 · 3.2 CHANNEL CLASSIFICATION -->
+      <section class="slide" data-nav="place" data-foot="3.2 · CHANNEL CLASSIFICATION" data-screen-label="11 Classification">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">3.2 · Place &amp; Distribution</div>
+              <h2 class="htitle"><span class="b">CHANNEL</span> <span class="n">PRIORITY</span></h2>
+            </div>
+          </div>
+          <div class="nlist" style="flex:1">
+            <div class="ni">
+              <div class="nn" style="color:var(--accent)">01</div>
+              <div>
+                <div class="nh" style="color:var(--accent)">Primary — prioritize now</div>
+                <div class="nd"><b style="color:var(--fg)">Own Website / App · Direct to Customer.</b> Fits B2B SaaS, controls CX, generates direct leads, supports demos before conversion.</div>
+              </div>
+            </div>
+            <div class="ni">
+              <div class="nn">02</div>
+              <div>
+                <div class="nh">Secondary — later</div>
+                <div class="nd"><b style="color:var(--fg)">Resellers via Agency Partners.</b> Scales reach through agency networks once the product is stable with early case studies.</div>
+              </div>
+            </div>
+            <div class="ni">
+              <div class="nn" style="color:#b23b3b">03</div>
+              <div>
+                <div class="nh" style="color:#b23b3b">Not prioritized</div>
+                <div class="nd"><b style="color:var(--fg)">Marketplace · Social Commerce · Retail.</b> Not a physical / impulse product — would scatter resources and miss B2B decision-makers.</div>
+              </div>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:18px"><div class="ck">Principle</div><p>Direct-first: <b style="color:var(--accent); font-weight:700">own the relationship</b> before scaling through partners.</p></div>
+        </div>
+      </section>
+
+      <!-- 12 · 4.1 PROMOTIONAL TOOLS -->
+      <section class="slide" data-nav="promotion" data-foot="4.1 · PROMOTIONAL TOOLS" data-screen-label="12 Promo Tools">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">4.1 · Promotion · See–Think–Do–Care</div>
+              <h2 class="htitle"><span class="b">PROMOTIONAL</span> <span class="n">TOOLS</span></h2>
+            </div>
+          </div>
+          <div class="flow" style="flex:1; align-items:stretch">
+            <div class="fstep" style="display:flex; flex-direction:column">
+              <div class="fn">See</div>
+              <h4>Awareness</h4>
+              <p>Education + brand awareness.</p>
+              <p style="margin-top:8px; color:var(--muted); font-size:15px">Direct &amp; Digital Mkt · PR / Community · Personal Selling. Ads: minimal test.</p>
+            </div>
+            <div class="fstep tint" style="display:flex; flex-direction:column; background:var(--tint); border-color:var(--line)">
+              <div class="fn">Think</div>
+              <h4>Consideration</h4>
+              <p>Trust via real results.</p>
+              <p style="margin-top:8px; color:var(--muted); font-size:15px">Case Study · Consultative Outreach · Trial. Ads: light retargeting.</p>
+            </div>
+            <div class="fstep" style="display:flex; flex-direction:column">
+              <div class="fn">Do</div>
+              <h4>Conversion</h4>
+              <p>Close Founding Member Partners.</p>
+              <p style="margin-top:8px; color:var(--muted); font-size:15px">1:1 Direct Mkt · Scarcity promotion. Ads: none.</p>
+            </div>
+            <div class="fstep acc" style="display:flex; flex-direction:column">
+              <div class="fn">Care</div>
+              <h4>Retention</h4>
+              <p style="color:#e3effa">Sustain usage &amp; spread word.</p>
+              <p style="margin-top:8px; color:#d4e6f7; font-size:15px">Owned Community · Referral · UGC. Ads: none — earned / owned.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13 · 4.2 TOOL ANALYSIS -->
+      <section class="slide" data-nav="promotion" data-foot="4.2 · PROMOTIONAL TOOL ANALYSIS" data-screen-label="13 Tool Analysis">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:20px">
+            <div>
+              <div class="kick">4.2 · Promotion · Awareness phase</div>
+              <h2 class="htitle"><span class="b">TOOL</span> <span class="n">ANALYSIS</span></h2>
+            </div>
+          </div>
+          <div class="tbl" style="grid-template-columns:1fr; gap:8px; flex:1">
+            <div class="tr" style="grid-template-columns:1.1fr .5fr 1.8fr 1.2fr .4fr">
+              <div class="tc acch">Tool</div><div class="tc acch">Type</div><div class="tc acch">Key action</div><div class="tc acch">Channel</div><div class="tc acch">→</div>
+            </div>
+            <div class="tr" style="grid-template-columns:1.1fr .5fr 1.8fr 1.2fr .4fr">
+              <div class="tc lab">Direct &amp; Digital</div><div class="tc c">Pull</div><div class="tc">Publish sample reports (industry / Gen-Z insight)</div><div class="tc">FB / LinkedIn communities</div><div class="tc c">Leads</div>
+            </div>
+            <div class="tr" style="grid-template-columns:1.1fr .5fr 1.8fr 1.2fr .4fr">
+              <div class="tc lab">Personal Selling</div><div class="tc c">Push</div><div class="tc">Reach founders, CMOs, planners via network</div><div class="tc">LinkedIn · Email · Zalo</div><div class="tc c">Demos</div>
+            </div>
+            <div class="tr" style="grid-template-columns:1.1fr .5fr 1.8fr 1.2fr .4fr">
+              <div class="tc lab">PR / Community</div><div class="tc c">Trust</div><div class="tc">Thought-pieces on AI simulation &amp; digital twins</div><div class="tc">Brands VN · LinkedIn</div><div class="tc c">Credibility</div>
+            </div>
+            <div class="tr" style="grid-template-columns:1.1fr .5fr 1.8fr 1.2fr .4fr">
+              <div class="tc acc">Sales Promotion</div><div class="tc c acc">Trial</div><div class="tc">"Founding Member Partner" — first 20 businesses</div><div class="tc">Website · email · demos</div><div class="tc c acc">Cases</div>
+            </div>
+            <div class="tr" style="grid-template-columns:1.1fr .5fr 1.8fr 1.2fr .4fr">
+              <div class="tc lab">Advertising (test)</div><div class="tc c">Reach</div><div class="tc">Small paid ads → landing / demo form</div><div class="tc">FB / LinkedIn Ads</div><div class="tc c">Reach</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 · 4.3 COMMUNICATION FRAMEWORK -->
+      <section class="slide fulldark" data-nav="promotion" data-foot="4.3 · COMMUNICATION PLAN" data-screen-label="14 Comms">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:20px">
+            <div>
+              <div class="kick">4.3 · Promotion · 4-stage plan</div>
+              <h2 class="htitle"><span class="b">COMMUNICATION</span> <span class="n">FRAMEWORK</span></h2>
+            </div>
+          </div>
+          <div class="g4" style="flex:1; align-items:stretch">
+            <div class="card" style="display:flex; flex-direction:column">
+              <div class="clbl">Awareness</div>
+              <p style="font-size:16px; color:#2c3c4a; margin-bottom:10px">Reach 50–100 founders + 15–20 planners; educate.</p>
+              <p style="font-size:14.5px; font-style:italic; color:var(--accent); border-left:2px solid var(--accent); padding-left:10px">"Validate a hypothesis in 5 minutes, not 5 weeks."</p>
+              <div style="margin-top:auto; padding-top:12px; font-family:var(--fmono); font-size:13px; color:var(--muted)">1.5–3.6M VND</div>
+            </div>
+            <div class="card tint" style="display:flex; flex-direction:column">
+              <div class="clbl">Consideration</div>
+              <p style="font-size:16px; color:#2c3c4a; margin-bottom:10px">Trust via 3–5 beta testers; drive Live Audit Demo.</p>
+              <p style="font-size:14.5px; font-style:italic; color:var(--accent); border-left:2px solid var(--accent); padding-left:10px">"See what AI does, not just what it says."</p>
+              <div style="margin-top:auto; padding-top:12px; font-family:var(--fmono); font-size:13px; color:var(--muted)">800K VND</div>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column">
+              <div class="clbl">Conversion</div>
+              <p style="font-size:16px; color:#2c3c4a; margin-bottom:10px">Convert demo group into 3–5 Founding Members.</p>
+              <p style="font-size:14.5px; font-style:italic; color:var(--accent); border-left:2px solid var(--accent); padding-left:10px">"Last chance to join the Founding Member program."</p>
+              <div style="margin-top:auto; padding-top:12px; font-family:var(--fmono); font-size:13px; color:var(--muted)">0 VND</div>
+            </div>
+            <div class="card glow" style="display:flex; flex-direction:column">
+              <div class="clbl" style="color:#dce9f6">Retention</div>
+              <p style="font-size:16px; color:#eaf2fb; margin-bottom:10px">Sustain early users; turn them into advocates.</p>
+              <p style="font-size:14.5px; font-style:italic; color:#fff; border-left:2px solid #fff; padding-left:10px">"A partner for better marketing decisions."</p>
+              <div style="margin-top:auto; padding-top:12px; font-family:var(--fmono); font-size:13px; color:#eaf2fb">400K VND</div>
+            </div>
+          </div>
+          <div class="kpis" style="margin-top:20px">
+            <div class="kchip"><div class="kv">1,000</div><div class="kk">report views</div></div>
+            <div class="kchip"><div class="kv">15–20</div><div class="kk">beta testers</div></div>
+            <div class="kchip acc"><div class="kv">3–5</div><div class="kk">founding partners</div></div>
+            <div class="kchip"><div class="kv">≥2</div><div class="kk">testimonials</div></div>
+            <div class="kchip"><div class="kv">2–3</div><div class="kk">referral leads</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 · 5 PEOPLE -->
+      <section class="slide" data-nav="people" data-foot="5 · PEOPLE · FOUNDING TEAM" data-screen-label="15 People">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">5 · People</div>
+              <h2 class="htitle"><span class="b">FOUNDING</span> <span class="n">TEAM</span></h2>
+            </div>
+            <div class="owner"><span class="dot"></span>Equity · 22 / 19 / 18 / 22 / 19</div>
+          </div>
+          <div class="g5" style="flex:1; align-items:stretch">
+            <div class="pmini" style="gap:10px">
+              <div class="ph"><div class="pav">B</div><div><div class="pnm">Đỗ Ngọc Bích</div><div class="prl">CEO · 22%</div></div></div>
+              <div class="psec"><p style="font-size:14.5px">Product strategy, fundraising, overall team &amp; roadmap direction.</p></div>
+              <div class="pinc" style="margin-top:auto">35–45 h / week</div>
+            </div>
+            <div class="pmini" style="gap:10px">
+              <div class="ph"><div class="pav">T</div><div><div class="pnm">Lê Quang Trung</div><div class="prl">CMO · 19%</div></div></div>
+              <div class="psec"><p style="font-size:14.5px">Go-to-market, branding, acquisition, growth funnel, content.</p></div>
+              <div class="pinc" style="margin-top:auto">25–35 h / week</div>
+            </div>
+            <div class="pmini" style="gap:10px">
+              <div class="ph"><div class="pav">Q</div><div><div class="pnm">Nguyễn Văn Quyền</div><div class="prl">CFO · 18%</div></div></div>
+              <div class="psec"><p style="font-size:14.5px">Finance, cash flow, budgeting, revenue model, burn rate.</p></div>
+              <div class="pinc" style="margin-top:auto">20–30 h / week</div>
+            </div>
+            <div class="pmini" style="gap:10px">
+              <div class="ph"><div class="pav">T</div><div><div class="pnm">Nguyễn Thanh Tùng</div><div class="prl">CTO · 22%</div></div></div>
+              <div class="psec"><p style="font-size:14.5px">System architecture, AI/ML pipeline, backend, scalability.</p></div>
+              <div class="pinc" style="margin-top:auto">35–45 h / week</div>
+            </div>
+            <div class="pmini" style="gap:10px">
+              <div class="ph"><div class="pav">V</div><div><div class="pnm">Nguyễn Tuấn Vũ</div><div class="prl">CPO · 19%</div></div></div>
+              <div class="psec"><p style="font-size:14.5px">Product vision, user research, UX/UI, roadmap alignment.</p></div>
+              <div class="pinc" style="margin-top:auto">30–40 h / week</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16 · 6.1 PRODUCT DEVELOPMENT PROCESS -->
+      <section class="slide" data-nav="process" data-foot="6.1 · PRODUCT DEVELOPMENT PROCESS" data-screen-label="16 Dev Process">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:20px">
+            <div>
+              <div class="kick">6.1 · Process · iterative + user-centered</div>
+              <h2 class="htitle"><span class="b">DEVELOPMENT</span> <span class="n">PROCESS</span></h2>
+            </div>
+          </div>
+          <div class="g2" style="grid-template-columns:1.3fr .7fr; gap:40px; flex:1; align-items:start">
+            <div class="nlist two">
+              <div class="ni"><div class="nn">01</div><div><div class="nh">Feedback &amp; Research</div><div class="nd">Input from customers, experts, stakeholders; user research &amp; market analysis.</div></div></div>
+              <div class="ni"><div class="nn">02</div><div><div class="nh">Prioritization</div><div class="nd">Score requirements by user impact, business value, feasibility.</div></div></div>
+              <div class="ni"><div class="nn">03</div><div><div class="nh">Wireframe &amp; Prototype</div><div class="nd">Validate flows, optimize UX before engineering.</div></div></div>
+              <div class="ni"><div class="nn">04</div><div><div class="nh">Architecture &amp; AI</div><div class="nd">Build system + AI framework for core functions.</div></div></div>
+              <div class="ni"><div class="nn">05</div><div><div class="nh">Development</div><div class="nd">Persona Gen, Segmentation, Price / Concept / Message Testing.</div></div></div>
+              <div class="ni"><div class="nn">06</div><div><div class="nh">Test &amp; Deploy</div><div class="nd">Accuracy, stability, business-fit → release, monitor, feed back to step 1.</div></div></div>
+            </div>
+            <div class="card dark" style="height:100%; display:flex; flex-direction:column; justify-content:center">
+              <div class="clbl" style="color:var(--accent2)">Method</div>
+              <h3 style="font-family:var(--fdisp); font-weight:400; font-size:40px; color:#fff; line-height:1; text-transform:uppercase; margin-bottom:14px">Iterative &amp; User-Centered</h3>
+              <p style="font-size:18px; color:#c7d4df">A closed loop — deployment feeds back into research. Not waterfall: every release is evidence for the next.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 · 6.2 USER ACQUISITION PROCESS -->
+      <section class="slide fulldark" data-nav="process" data-foot="6.2 · USER ACQUISITION PROCESS" data-screen-label="17 Acquisition">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:22px">
+            <div>
+              <div class="kick">6.2 · Process</div>
+              <h2 class="htitle"><span class="b">USER</span> <span class="n">ACQUISITION</span></h2>
+            </div>
+          </div>
+          <div class="flow" style="flex:1; align-items:stretch; gap:10px">
+            <div class="fstep" style="display:flex; flex-direction:column"><div class="fn">01</div><h4>Reach</h4><p>Discover via SEO, social, expert content, partnerships.</p></div>
+            <div class="farr">→</div>
+            <div class="fstep" style="display:flex; flex-direction:column"><div class="fn">02</div><h4>Setup</h4><p>Provide business, product, target market &amp; research goals.</p></div>
+            <div class="farr">→</div>
+            <div class="fstep" style="display:flex; flex-direction:column"><div class="fn">03</div><h4>Foundation</h4><p>Persona Generation + Customer Segmentation.</p></div>
+            <div class="farr">→</div>
+            <div class="fstep" style="display:flex; flex-direction:column"><div class="fn">04</div><h4>Validation</h4><p>Price · Concept · Message Testing.</p></div>
+            <div class="farr">→</div>
+            <div class="fstep acc" style="display:flex; flex-direction:column"><div class="fn">05</div><h4>Long-term</h4><p style="color:#e3effa">Insight &amp; export → repeat projects, ongoing relationship.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18 · 7 PRE & WHILE TOUCHPOINTS -->
+      <section class="slide" data-nav="evidence" data-foot="7 · PHYSICAL EVIDENCE · PRE &amp; WHILE" data-screen-label="18 Pre / While">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:20px">
+            <div>
+              <div class="kick">7 · Physical Evidence · pre-access &amp; in-product</div>
+              <h2 class="htitle"><span class="b">EVIDENCE</span> <span class="n">BEFORE &amp; DURING</span></h2>
+            </div>
+          </div>
+          <div class="g2" style="grid-template-columns:1fr 1fr; gap:34px; flex:1; align-items:start">
+            <div class="card" style="height:100%">
+              <div class="clbl">Pre-access · build trust before sign-up</div>
+              <ul class="ul">
+                <li><b>Real sample report</b> — persona + insight + evidence layer + confidence score</li>
+                <li><b>"How it works"</b> — transparent data → persona → test → report flow</li>
+                <li><b>Industry case study</b> — a concrete use-case, not an abstract demo</li>
+              </ul>
+            </div>
+            <div class="card dark" style="height:100%">
+              <div class="clbl" style="color:var(--accent2)">While using · prove it in-product</div>
+              <ul class="ul">
+                <li style="color:#c7d4df"><b style="color:#fff">Confidence &amp; evidence layer ★</b> — every insight shows confidence + source</li>
+                <li style="color:#c7d4df"><b style="color:#fff">Clean no-code dashboard</b> &amp; <b style="color:#fff">report export</b> (PDF / Excel / slide)</li>
+                <li style="color:#c7d4df"><b style="color:#fff">Real-time progress</b> &amp; <b style="color:#fff">instant email confirmation</b></li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout" style="margin-top:22px">
+            <div class="ck">The star</div>
+            <p>The <b style="color:var(--accent); font-weight:700">confidence &amp; evidence layer</b> turns "AI says" into "AI says, with evidence."</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 19 · 7 POST + JOURNEY SUMMARY -->
+      <section class="slide fulldark" data-nav="evidence" data-foot="7 · PHYSICAL EVIDENCE · POST &amp; JOURNEY" data-screen-label="19 Post / Journey">
+        <div class="wrap">
+          <div class="hrow" style="margin-bottom:20px">
+            <div>
+              <div class="kick">7 · Physical Evidence · post-access &amp; summary</div>
+              <h2 class="htitle"><span class="b">EVIDENCE</span> <span class="n">AFTER &amp; ACROSS</span></h2>
+            </div>
+          </div>
+          <div class="g3" style="margin-bottom:22px">
+            <div class="card tint">
+              <div class="clbl">Post · onboarding</div>
+              <p style="font-size:17px; color:#2c3c4a">Guide data import, persona tuning &amp; effective use from day one.</p>
+            </div>
+            <div class="card tint">
+              <div class="clbl">Post · privacy</div>
+              <p style="font-size:17px; color:#2c3c4a">Clear policy &amp; data-ownership — customers upload sensitive data.</p>
+            </div>
+            <div class="card tint">
+              <div class="clbl">Post · community</div>
+              <p style="font-size:17px; color:#2c3c4a">Early-bird group for feedback, bug reports &amp; tips.</p>
+            </div>
+          </div>
+          <div class="flow" style="margin-bottom:20px">
+            <div class="fstep" style="display:flex; flex-direction:column"><div class="fn">Pre</div><h4>Trust</h4><p>Sample report · How it works · Case study</p></div>
+            <div class="farr">→</div>
+            <div class="fstep" style="display:flex; flex-direction:column"><div class="fn">While</div><h4>Proof</h4><p>Dashboard · Confidence layer · Export</p></div>
+            <div class="farr">→</div>
+            <div class="fstep" style="display:flex; flex-direction:column"><div class="fn">Post</div><h4>Retain</h4><p>Onboarding · Privacy · Community</p></div>
+          </div>
+          <div class="statecard">
+            <div class="sk">Positioning</div>
+            <div class="sq2">Every touchpoint reinforces one positioning: <b>data-first, evidence-backed, transparent.</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 20 CLOSING -->
+      <section class="slide s-cover" data-screen-label="20 Thank You">
+        <div class="cv-meta">
+          <div class="cv-tag">Checkpoint 3 — Market Lab</div>
+          <div class="cv-grp">Marketing Mix · 7Ps</div>
+        </div>
+        <div style="position:absolute; left:104px; top:340px; right:104px;">
+          <div class="kick" style="margin-bottom:24px">Q&amp;A</div>
+          <h1 class="cv-title" style="font-size:150px"><span class="b">THANK YOU</span><br><span class="n">FOR LISTENING</span></h1>
+          <p class="cv-sub" style="margin-top:24px">Validate business hypotheses in 5 minutes, not 5 weeks.</p>
+        </div>
+        <div class="cv-foot">
+          <div class="cv-info">
+            <div class="it"><div class="k">Team</div><div class="v">Bích · Trung · Quyền · Tùng · Vũ</div></div>
+            <div class="it"><div class="k">Product</div><div class="v">Market Lab — MVP</div></div>
+          </div>
+          <div class="cv-loc">Market Lab</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      var PS=[['product','Product'],['price','Price'],['place','Place'],['promotion','Promotion'],['people','People'],['process','Process'],['evidence','Physical Evidence']];
+      document.querySelectorAll('.slide[data-nav]').forEach(function(s){
+        var active=s.getAttribute('data-nav');
+        var nav=document.createElement('nav'); nav.className='nav';
+        var mark=document.createElement('span'); mark.className='navmark'; mark.textContent='ML';
+        nav.appendChild(mark);
+        PS.forEach(function(p){
+          var sp=document.createElement('span');
+          sp.className='nv'+(p[0]===active?' active':'');
+          sp.textContent=p[1];
+          nav.appendChild(sp);
+        });
+        s.insertBefore(nav, s.firstChild);
+        if(!s.querySelector('.foot')){
+          var f=document.createElement('div'); f.className='foot';
+          f.innerHTML='<b>MARKET LAB</b> · '+(s.getAttribute('data-foot')||'');
+          s.appendChild(f);
+        }
+      });
+    })();
+  </script>
+
+  <!-- Framework chrome — DO NOT EDIT below this line. -->
+  <nav class="deck-counter" role="navigation" aria-label="Deck navigation" data-od-id="path-2">
+    <button type="button" id="deck-prev" aria-label="Previous slide" data-od-id="path-2-0">‹</button>
+    <span class="deck-count"><span id="deck-cur" data-od-id="path-2-1-0">01</span> <span class="total">/ <span id="deck-total" data-od-id="path-2-1-1-0">01</span></span></span>
+    <button type="button" id="deck-next" aria-label="Next slide" data-od-id="path-2-2">›</button>
+  </nav>
+  <div class="deck-hint" data-od-id="path-3">← / → · space</div>
+
+  <script>
+    (function () {
+      var stage = document.getElementById('deck-stage');
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var prev = document.getElementById('deck-prev');
+      var next = document.getElementById('deck-next');
+      var cur = document.getElementById('deck-cur');
+      var total = document.getElementById('deck-total');
+      var STORE = 'deck:idx:' + (location.pathname || '/');
+      var idx = 0;
+      function fit() {
+        var sw = window.innerWidth, sh = window.innerHeight, pad = 32;
+        var s = Math.min((sw - pad) / 1920, (sh - pad) / 1080);
+        if (!isFinite(s) || s <= 0) s = 1;
+        var tx = (sw - 1920 * s) / 2, ty = (sh - 1080 * s) / 2;
+        stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+      }
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function paint() {
+        slides.forEach(function (el, i) { el.classList.toggle('active', i === idx); });
+        if (cur) cur.textContent = pad2(idx + 1);
+        if (total) total.textContent = pad2(slides.length);
+        if (prev) prev.toggleAttribute('disabled', idx <= 0);
+        if (next) next.toggleAttribute('disabled', idx >= slides.length - 1);
+      }
+      function go(i) {
+        idx = Math.max(0, Math.min(slides.length - 1, i));
+        paint();
+        try { localStorage.setItem(STORE, String(idx)); } catch (_) {}
+      }
+      function onKey(e) {
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(idx + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(idx - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+      }
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+      if (prev) prev.addEventListener('click', function () { go(idx - 1); });
+      if (next) next.addEventListener('click', function () { go(idx + 1); });
+      document.body.setAttribute('tabindex', '-1');
+      document.body.style.outline = 'none';
+      function focusDeck() { try { window.focus(); document.body.focus({ preventScroll: true }); } catch (_) {} }
+      document.addEventListener('mousedown', focusDeck);
+      window.addEventListener('load', focusDeck);
+      try { var saved = parseInt(localStorage.getItem(STORE) || '0', 10); if (!isNaN(saved) && saved >= 0 && saved < slides.length) idx = saved; } catch (_) {}
+      window.addEventListener('resize', fit);
+      fit();
+      paint();
+      focusDeck();
+    })();
+  </script>
+
+
+<script data-od-snapshot-bridge="">(function(){
+  var SNAPSHOT_STYLE_PROPS = [
+    'display','position','box-sizing','width','height','min-width','max-width','min-height','max-height',
+    'margin','margin-top','margin-right','margin-bottom','margin-left',
+    'padding','padding-top','padding-right','padding-bottom','padding-left',
+    'border','border-top','border-right','border-bottom','border-left','border-radius',
+    'font','font-family','font-size','font-weight','font-style','line-height','letter-spacing',
+    'color','background-color','opacity','transform','transform-origin','overflow','overflow-x','overflow-y',
+    'white-space','text-align','vertical-align','object-fit','object-position',
+    'flex','flex-direction','flex-wrap','flex-grow','flex-shrink','flex-basis',
+    'grid','grid-template-columns','grid-template-rows','grid-column','grid-row',
+    'gap','row-gap','column-gap','align-items','align-content','align-self',
+    'justify-items','justify-content','justify-self','inset','top','right','bottom','left',
+    'z-index','box-shadow','text-shadow'
+  ];
+  function copyComputedStyle(source, target){
+    if (!source || !target || source.nodeType !== 1 || target.nodeType !== 1) return;
+    var computed = window.getComputedStyle(source);
+    var style = target.getAttribute('style') || '';
+    for (var i = 0; i < SNAPSHOT_STYLE_PROPS.length; i++){
+      var prop = SNAPSHOT_STYLE_PROPS[i];
+      var value = computed.getPropertyValue(prop);
+      if (value) style += prop + ':' + value + ';';
+    }
+    target.setAttribute('style', style);
+  }
+  function syncElementState(source, target){
+    var tag = source.tagName ? source.tagName.toLowerCase() : '';
+    if (tag === 'img' && source.currentSrc) target.setAttribute('src', source.currentSrc);
+    if (tag === 'input' || tag === 'textarea') target.setAttribute('value', source.value || '');
+    if (tag === 'canvas') {
+      try {
+        var img = document.createElement('img');
+        img.setAttribute('src', source.toDataURL('image/png'));
+        img.setAttribute('style', target.getAttribute('style') || '');
+        target.parentNode && target.parentNode.replaceChild(img, target);
+      } catch (_) {}
+    }
+  }
+  function inlineSnapshotStyles(originalRoot, cloneRoot){
+    copyComputedStyle(originalRoot, cloneRoot);
+    syncElementState(originalRoot, cloneRoot);
+    var originals = originalRoot.querySelectorAll('*');
+    var clones = cloneRoot.querySelectorAll('*');
+    var count = Math.min(originals.length, clones.length, 3500);
+    for (var i = 0; i < count; i++){
+      copyComputedStyle(originals[i], clones[i]);
+      syncElementState(originals[i], clones[i]);
+    }
+    var scripts = cloneRoot.querySelectorAll('script');
+    for (var s = scripts.length - 1; s >= 0; s--) scripts[s].remove();
+    var links = cloneRoot.querySelectorAll('link[rel~="stylesheet"], link[rel~="preload"], link[rel~="preconnect"]');
+    for (var l = links.length - 1; l >= 0; l--) links[l].remove();
+    var styles = cloneRoot.querySelectorAll('style');
+    for (var st = 0; st < styles.length; st++) {
+      styles[st].textContent = (styles[st].textContent || '')
+        .replace(/@import[^;]+;/gi, '')
+        .replace(/@font-face\s*\{[^}]*\}/gi, '');
+    }
+  }
+  function waitForImages(){
+    var imgs = Array.prototype.slice.call(document.images || []);
+    return Promise.all(imgs.map(function(img){
+      if (img.complete) return Promise.resolve();
+      return new Promise(function(resolve){
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    }));
+  }
+  function scrollOffset(){
+    var doc = document.documentElement;
+    var body = document.body;
+    return {
+      x: Math.max(window.scrollX || 0, doc ? doc.scrollLeft || 0 : 0, body ? body.scrollLeft || 0 : 0),
+      y: Math.max(window.scrollY || 0, doc ? doc.scrollTop || 0 : 0, body ? body.scrollTop || 0 : 0)
+    };
+  }
+  function escapeAttribute(value){
+    return String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+  function renderSnapshot(id){
+    var w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+    var h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    var dpr = window.devicePixelRatio || 1;
+    var docW = Math.max(w, document.documentElement.scrollWidth || 0, document.body ? document.body.scrollWidth : 0);
+    var docH = Math.max(h, document.documentElement.scrollHeight || 0, document.body ? document.body.scrollHeight : 0);
+    var clone = document.documentElement.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+    inlineSnapshotStyles(document.documentElement, clone);
+    var scroll = scrollOffset();
+    var cloneBody = clone.querySelector('body');
+    var rootStyle = clone.getAttribute('style') || '';
+    var bodyStyle = cloneBody ? cloneBody.getAttribute('style') || '' : '';
+    var bodyContent = cloneBody ? cloneBody.innerHTML : clone.innerHTML;
+    var wrapperStyle = rootStyle + bodyStyle +
+      'margin:0;position:relative;left:' + (-scroll.x) + 'px;top:' + (-scroll.y) + 'px;' +
+      'width:' + docW + 'px;height:' + docH + 'px;overflow:visible;';
+    var html = '<div xmlns="http://www.w3.org/1999/xhtml" style="' + escapeAttribute(wrapperStyle) + '">' + bodyContent + '</div>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+      '<foreignObject x="0" y="0" width="' + docW + '" height="' + docH + '">' +
+      html +
+      '</foreignObject></svg>';
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        var ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('no 2d context');
+        ctx.scale(dpr, dpr);
+        ctx.drawImage(img, 0, 0, w, h);
+        window.parent.postMessage({ type: 'od:snapshot:result', id: id, dataUrl: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height }, '*');
+      } catch (err) {
+        window.parent.postMessage({ type: 'od:snapshot:result', id: id, error: String(err && err.message || err) }, '*');
+      }
+    };
+    function encodedSvgDataUrl(){
+      var encoded = encodeURIComponent(svg);
+      return 'data:image/svg+xml;charset=utf-8,' + encoded;
+    }
+    img.onerror = function(){
+      window.parent.postMessage({ type: 'od:snapshot:result', id: id, error: 'snapshot image failed' }, '*');
+    };
+    img.src = encodedSvgDataUrl();
+  }
+  window.addEventListener('message', function(ev){
+    var data = ev && ev.data;
+    if (!data || data.type !== 'od:snapshot' || !data.id) return;
+    waitForImages().then(function(){ renderSnapshot(String(data.id)); });
+  });
+})();</script><script data-od-srcdoc-transport-activation="">(function(){
+  window.addEventListener('message', function(ev){
+    var data = ev && ev.data;
+    if (!data || data.type !== 'od:srcdoc-transport-activate' || typeof data.html !== 'string') return;
+    document.open();
+    document.write(data.html);
+    document.close();
+  });
+})();</script></body></html>
